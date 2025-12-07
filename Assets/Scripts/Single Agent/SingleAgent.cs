@@ -89,8 +89,10 @@ public class SingleAgent : MonoBehaviour
             idleMove = false;
             attackingCoroutine = false;
         }
-        Movement();
-
+        if(new Vector2Int(Mathf.RoundToInt(transform.position.x), Mathf.RoundToInt(transform.position.z)) != end)
+        {
+            Movement();
+        }
 
         if(childScript.racersInRadius.Count > 0)
         {
@@ -134,7 +136,10 @@ public class SingleAgent : MonoBehaviour
     // If it touches a racer, target another racer
     void SwitchTarget()
     {
-        childScript.racersInRadius.RemoveAt(0);
+        if(childScript.racersInRadius.Count > 0)
+        {
+            childScript.racersInRadius.RemoveAt(0);
+        }
 
         // If no more racers in radius switch to idle
         if(childScript.racersInRadius.Count == 0)

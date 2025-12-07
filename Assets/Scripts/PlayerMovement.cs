@@ -53,14 +53,19 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        grounded = false;
+        // grounded = false;
 
-        RaycastHit hit;
+        // RaycastHit hit;
 
-        if(Physics.Raycast(groundRayPoint.position, -transform.up, out hit, groundRayLength, whatIsGround))
-        {
+        // if(Physics.Raycast(groundRayPoint.position, -transform.up, out hit, groundRayLength, whatIsGround))
+        // {
+        //     Debug.Log("yes");
             grounded = true;
-        }
+        // }
+        // else
+        // {
+        //     grounded = false;
+        // }
 
         if(grounded)
         {
