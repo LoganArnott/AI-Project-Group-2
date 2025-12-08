@@ -8,6 +8,10 @@ TagManager:
   - Enemy
   - Item
   - Projectile
+  - Boost Pad
+  - Oil Slick
+  - Finish Line
+  - Checkpoint
   layers:
   - Default
   - TransparentFX

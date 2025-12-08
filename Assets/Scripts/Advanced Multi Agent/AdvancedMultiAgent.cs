@@ -37,9 +37,7 @@ public class AdvancedMultiAgent : MonoBehaviour
     float rotateRacer = 0f;
     bool alreadyHelping = false;
     bool speedUpTimer = false;
-    bool slowDownTimer = false;
 
-    float rotateSpeed;
     int itemType = -1;
     bool waitToUseItem = false;
     bool speedUpItemTimer = false;
@@ -48,6 +46,11 @@ public class AdvancedMultiAgent : MonoBehaviour
     public GameObject radius;
     bool teammatesInRadius = true;
     float tempSpeed;
+    public GameObject playerRacer;
+    
+    public float speedmods;
+    public float timer;
+    bool spunOut;
 
     // Start is called before the first frame update
     void Start()
@@ -71,8 +74,9 @@ public class AdvancedMultiAgent : MonoBehaviour
         StartCoroutine(CheckWhosBehind());
 
         tempSpeed = speed;
-
-        rotateSpeed = speed - 3.5f;
+        
+        speedmods = 1f;
+        spunOut = false;
     }
 
     // Update is called once per frame
@@ -80,6 +84,23 @@ public class AdvancedMultiAgent : MonoBehaviour
     {
         RunBehaviors();
         RacerPosition();
+
+        if (speedmods != 1.0f)
+        {
+            timer += Time.deltaTime;
+            
+            if(speedmods > 1.0f && timer >= 2.25f)
+            {
+                speedmods = 1.0f;
+                timer = 0.0f;
+            }    
+
+            if(speedmods < 1.0f && timer >= 0.5f)
+            {
+                speedmods = 1.0f;
+                timer = 0.0f;
+            }
+        }
     }
 
     // Switch statement for behaviors
@@ -97,9 +118,6 @@ public class AdvancedMultiAgent : MonoBehaviour
         case RacerBehaviors.SpinOut:
 			SpinOut();
 			break;
-        // case RacerBehaviors.AllyEnemyAlly:
-		// 	AllyEnemyAlly();
-		// 	break;
 		}
 	}
 
@@ -169,7 +187,7 @@ public class AdvancedMultiAgent : MonoBehaviour
             transform.rotation = Quaternion.LookRotation(newDirection);
 
             // Move towards the next node
-            transform.position = Vector3.MoveTowards(transform.position, new Vector3(roadPath[0].X, this.transform.position.y, roadPath[0].Y), speed * Time.deltaTime);
+            transform.position = Vector3.MoveTowards(transform.position, new Vector3(roadPath[0].X, this.transform.position.y, roadPath[0].Y), speed * speedmods * Time.deltaTime);
 
             Vector3 temp = new Vector3(roadPath[0].X, this.transform.position.y, roadPath[0].Y);
 
@@ -363,7 +381,7 @@ public class AdvancedMultiAgent : MonoBehaviour
             speed += 25f;
             yield return new WaitForSeconds(.5f);
         }
-        speed -= 25f;
+        speed = tempSpeed;
         speedUpItemTimer = false;
         StopCoroutine(SpeedUpItemTimer());
     }
@@ -371,7 +389,7 @@ public class AdvancedMultiAgent : MonoBehaviour
     void ProjectileItem()
     {
         ray = new Ray(transform.position, transform.forward);
-        if(Physics.Raycast(ray, out RaycastHit hit))
+        if(Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity))
         {
             if(hit.collider.gameObject != teammate1 && hit.collider.gameObject != teammate2)
             {
@@ -386,19 +404,19 @@ public class AdvancedMultiAgent : MonoBehaviour
     void Shoot()
     {
         // Where the projectile will be created
-        Vector3 shotSpawn = transform.position + (transform.forward * 2f);
+        Vector3 shotSpawn = (new Vector3(transform.position.x, transform.position.y + 1f, transform.position.z)) + (transform.forward * 20f);
         
         // Creates 1 projectile at shotSpawn
         GameObject projectileInstance = Instantiate(projectile, shotSpawn, transform.rotation) as GameObject;
         Rigidbody projectileRig = projectileInstance.GetComponent<Rigidbody>();
-        projectileRig.velocity = transform.forward * 15f;
+        projectileRig.velocity = transform.forward * 100f;
         Destroy (projectileInstance, 1.5f);
     }
 
     void RadiusItem()
     {
-        if(Vector3.Distance(transform.position, teammate1.transform.position) > 1f &&
-           Vector3.Distance(transform.position, teammate2.transform.position) > 1f)
+        if(Vector3.Distance(transform.position, teammate1.transform.position) > 10f &&
+           Vector3.Distance(transform.position, teammate2.transform.position) > 10f)
         {
             teammatesInRadius = false;
         }
@@ -416,8 +434,6 @@ public class AdvancedMultiAgent : MonoBehaviour
         
         // Creates 1 projectile at shotSpawn
         GameObject radiusInstance = Instantiate(radius, radiusSpawn, transform.rotation, this.transform) as GameObject;
-        Debug.Log("radiusSpawn");
-        // radiusInstance.transform.position = Vector3.MoveTowards(radiusInstance.transform.position, transform.position, speed * Time.deltaTime);
         Destroy (radiusInstance, 0.5f);
     }
 
@@ -425,8 +441,8 @@ public class AdvancedMultiAgent : MonoBehaviour
     {
         while(teammatesInRadius)
         {
-            if(Vector3.Distance(transform.position, teammate1.transform.position) > 5f &&
-               Vector3.Distance(transform.position, teammate2.transform.position) > 5f)
+            if(Vector3.Distance(transform.position, teammate1.transform.position) > 10f &&
+               Vector3.Distance(transform.position, teammate2.transform.position) > 10f)
             {
                 teammatesInRadius = false;
             }
@@ -437,7 +453,7 @@ public class AdvancedMultiAgent : MonoBehaviour
 
         for(int i = 0; i < placementScript.racerListOrdered.Count; i++)
         {
-            if(Vector3.Distance(transform.position, placementScript.racerListOrdered[i].Racer.transform.position) < 6f && this.gameObject != placementScript.racerListOrdered[i].Racer)
+            if(Vector3.Distance(transform.position, placementScript.racerListOrdered[i].Racer.transform.position) < 10f && this.gameObject != placementScript.racerListOrdered[i].Racer)
             {
                 placementScript.racerListOrdered[i].Racer.SendMessage("RadiusHit");
             }
@@ -451,6 +467,7 @@ public class AdvancedMultiAgent : MonoBehaviour
 
     void SpinOut()
     {
+        spunOut = true;
         speed = 0f;
         rotateRacer += Time.deltaTime * 360;
         transform.eulerAngles = new Vector3(0f, rotateRacer, 0f);
@@ -462,7 +479,7 @@ public class AdvancedMultiAgent : MonoBehaviour
             rotateRacer = 0f;
             m_ObjectCollider.isTrigger = false;
             StartCoroutine(CheckWhosBehind());
-            // roadPath.Clear();
+            spunOut = false;
             ChangeBehavior(RacerBehaviors.GoToGoal);
         }
     }
@@ -480,7 +497,7 @@ public class AdvancedMultiAgent : MonoBehaviour
 
     void Help()
     {
-        if(Random.Range(0, 3) == 0 && !alreadyHelping)
+        if(Random.Range(0, 4) == 0 && !alreadyHelping)
         {
             alreadyHelping = true;
             StopCoroutine(CheckWhosBehind());
@@ -504,31 +521,24 @@ public class AdvancedMultiAgent : MonoBehaviour
 
     void SlowDown()
     {
-        // speed -= 2f;
-        // StartCoroutine(SlowDownTimer());
+        if(!spunOut)
+        {
             m_ObjectCollider.isTrigger = true;
             StopCoroutine(CheckWhosBehind());
             ChangeBehavior(RacerBehaviors.SpinOut);
-    }
-
-    IEnumerator SlowDownTimer()
-    {
-        while(!slowDownTimer)
-        {
-            slowDownTimer = true;
-            yield return new WaitForSeconds(2f);
         }
-        speed += 2;
-        slowDownTimer = false;
-        StopCoroutine(SlowDownTimer());
     }
 
     #endregion
 
     void OnTriggerEnter(Collider col)
     {
-        if(col.gameObject.tag == "Enemy" || col.gameObject.tag == "OilSpill" || col.gameObject.tag == "Projectile")
+        if((col.gameObject.tag == "Enemy" || col.gameObject.tag == "Projectile") && !spunOut)
         {
+            if(col.gameObject.tag == "Projectile")
+            {
+                col.gameObject.SendMessage("GetDestroyed");
+            }
             m_ObjectCollider.isTrigger = true;
             StopCoroutine(CheckWhosBehind());
             ChangeBehavior(RacerBehaviors.SpinOut);

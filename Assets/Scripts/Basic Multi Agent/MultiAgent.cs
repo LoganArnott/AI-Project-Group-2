@@ -5,7 +5,7 @@ using UnityEngine.Tilemaps;
 
 public enum Behaviors {Idle, Attack, SwitchTarget};
 
-public class SingleAgent : MonoBehaviour
+public class MultiAgent : MonoBehaviour
 {
     // Finite state machine variables
     public Behaviors aiBehaviors = Behaviors.Idle;
@@ -24,7 +24,7 @@ public class SingleAgent : MonoBehaviour
     public float speed = 20;
     bool attackingCoroutine = true;
     bool idleMove = true;
-    public float waitSeconds = 0.2f;
+    public float waitSeconds = 0.5f;
 
     // Start is called before the first frame update
     void Start()
@@ -160,6 +160,10 @@ public class SingleAgent : MonoBehaviour
     {
         if(col.gameObject == target)
         {
+            for(int i = 0; i < childScript.OtherMultiAgents.Count; i++)
+            {
+                childScript.OtherMultiAgents[i].GetComponent<RadiusDetection>().AvoidRacer(col.gameObject);
+            }
             ChangeBehavior(Behaviors.SwitchTarget);
         }
     }

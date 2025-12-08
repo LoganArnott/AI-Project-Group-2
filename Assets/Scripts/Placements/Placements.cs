@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
+using System.IO;
+using UnityEngine.SceneManagement;
 
 public class Placements : MonoBehaviour
 {
@@ -9,9 +11,13 @@ public class Placements : MonoBehaviour
     public List<GameObject> checkpoints = new List<GameObject>();
     public List<RacerPlacement> racerList = new List<RacerPlacement>();
     public List<RacerPlacement> racerListOrdered = new List<RacerPlacement>();
+    public GameObject player;
 
     public TMP_Text placementsText;
     string placementsString = "";
+    public bool raceGoing = true;
+    
+    public StreamWriter sw;
 
     // Start is called before the first frame update
     void Start()
@@ -30,9 +36,22 @@ public class Placements : MonoBehaviour
         placementsString = "";
         racerListOrdered = new List<RacerPlacement>();
         SortPlacements();
-        foreach(RacerPlacement racer in racerListOrdered)
+        if(raceGoing)
         {
-            placementsString += racer.Racer.name.ToString() + "\n";
+            for(int i = 1; i < racerListOrdered.Count + 1; i++)
+            {
+                placementsString += i + ". " + racerListOrdered[i - 1].Racer.name.ToString() + "\n";
+            }
+        }
+        if(!raceGoing)
+        {
+            sw = new StreamWriter(Application.dataPath + "/" + "Placements.txt");
+            for(int i = 1; i < racerListOrdered.Count + 1; i++)
+            {
+                sw.WriteLine(i + ". " + racerListOrdered[i - 1].Racer.name.ToString());
+            }
+            sw.Close();
+            SceneManager.LoadScene("End");
         }
         placementsText.text = placementsString;
     }

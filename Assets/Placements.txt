@@ -1,0 +1,10 @@
+1. PlayerSphere
+2. White Team Racer 1
+3. Orange Team Racer 1
+4. White Team Racer 3
+5. Green Team Racer 1
+6. Orange Team Racer 3
+7. White Team Racer 2
+8. Green Team Racer 2
+9. Orange Team Racer 2
+10. Green Team Racer 3
